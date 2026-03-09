@@ -1,0 +1,90 @@
+﻿@model List<MvcCubosPractica.Dtos.CuboCarritoDto>
+
+@{
+    ViewData["Title"] = "Tu Carrito";
+    decimal totalCarrito = 0;
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-cart-fill"></i> Mi Carrito de Compras</h2>
+    <hr />
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-warning">
+            El carrito está vacío. <a asp-controller="Cubo" asp-action="Index" class="alert-link">¡Ve a buscar algunos cubos!</a>
+        </div>
+    }
+    else
+    {
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Imagen</th>
+                    <th>Producto</th>
+                    <th>Precio</th>
+                    <th class="text-center">Cantidad</th>
+                    <th>Subtotal</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    decimal subtotal = item.cubo.Precio * item.cantidad;
+                    totalCarrito += subtotal;
+
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.cubo.Imagen))
+                            {
+                                <img src="~/images/@item.cubo.Imagen" alt="@item.cubo.Nombre" style="width:60px; height:60px; object-fit: cover;" class="rounded" />
+                            }
+                            else
+                            {
+                                <img src="~/images/no-image.png" style="width:60px;" />
+                            }
+                        </td>
+                        <td>
+                            <strong>@item.cubo.Nombre</strong><br />
+                            <small class="text-muted">@item.cubo.Marca - @item.cubo.Modelo</small>
+                        </td>
+                        <td>@item.cubo.Precio.ToString("C")</td>
+                        <td class="text-center">
+                            <div class="btn-group border" role="group">
+                                <a asp-action="RemoveOne" asp-route-id="@item.cubo.IdCubo" class="btn btn-light btn-sm">-</a>
+
+                                <span class="px-3 py-1">@item.cantidad</span>
+
+                                <a asp-action="Add" asp-route-id="@item.cubo.IdCubo" class="btn btn-light btn-sm">+</a>
+                            </div>
+                        </td>
+                        <td>@subtotal.ToString("C")</td>
+                        <td class="text-end">
+                            <a asp-action="Remove" asp-route-id="@item.cubo.IdCubo"
+                               class="btn btn-outline-danger btn-sm"
+                               onclick="return confirm('¿Eliminar @item.cubo.Nombre del carrito?')">
+                                <i class="bi bi-trash"></i> Quitar
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="table-secondary">
+                    <td colspan="4" class="text-end"><strong>Total a pagar:</strong></td>
+                    <td colspan="2"><strong>@totalCarrito.ToString("C")</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a asp-controller="Cubo" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Seguir comprando
+            </a>
+            <a asp-controller="Carrito" asp-action="Comprar" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Finalizar compra
+            </a>
+        </div>
+    }
+</div>
